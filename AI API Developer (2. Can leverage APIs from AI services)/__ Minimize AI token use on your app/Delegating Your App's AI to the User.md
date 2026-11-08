@@ -126,3 +126,149 @@ Match the app’s type, spacing, and color tokens when they exist. Do not restyl
 ## What the finished modal does
 
 The user edits the inputs and reads the prompt in the same dialog. **Copy prompt** is always enough, and it is the first step. **ChatGPT** and **Claude** stay greyed out until that copy happens, then they become a shortcut: a short prompt rides in the chat URL, a long one is copied and the chat opens empty so they can paste. If the preview changes after a copy, the chat buttons grey out again until the new prompt is copied. A harness prompt is copied into Cursor, Claude Code, or Codex, because that work needs the repo, not a chat tab.
+
+Example from the Nutrients app (Import food definition, with **✨ Have AI help me** open):
+
+![[prompt-builder-nutrients.png]]
+
+---
+
+## Add the "Add / edit with AI" widget
+
+A prompt builder covers one feature. The app also needs one standing place that tells the user what to do when they want to add or edit the app's data. Use the "Add / edit with AI" widget (`harness-ai.js`): one drop-in script, no dependencies, no build step, configured with `data-*` attributes on its `<script>` tag.
+
+- **Trigger.** A pill button, "✦ Add / edit with AI", floats in the bottom-right corner (`data-position="bl"` for bottom left; `data-avoid` lifts it above fixed bottom bars). If the app has a header toolbar, mount the button there instead (`data-mount`, `data-btn-class`) and the panel drops down under it.
+- **Accordion 1, How to add or edit with AI.** Why the app has no built-in AI ("…has no built-in AI, which keeps it free. Use the AI tool you already have, with your own tokens"), then the steps: find the app's folder with system search (folder name plus a **Copy** button), open it in Cursor, Claude Code, or your favorite AI harness, then ask it to do the job (`data-ask`, naming the data file or the skill in `.agents/skills/`).
+- **Accordion 2, Your folder path.** The browser remembers the folder path the user types (localStorage, namespaced per app). A **Path / Command** switch shows it as a plain path or a ready-made `cd "…"` command, with a **Copy** button.
+- **Copy and Clear have icons.** Copy shows a copy icon that turns into a check for about 1.6 seconds. Clear shows a circled ×, empties the saved path, and announces "Saved folder path cleared." Only one accordion is open at a time, and the last one opened is remembered.
+- **Results come back** by reloading the page (the harness edited the app's files), or by pasting the AI's reply into the app's import box.
+
+### One AI method, two, or three (tabs)
+
+Most apps have one way to do the AI work, the harness, so the panel has no tabs. When the app has more than one way to generate or modify data, give each method its own tab with its own explanation. Set `data-chat-steps` (steps separated by ` | `) and the panel shows two tabs, **Harness** and **Chat** (rename them with `data-harness-label` and `data-chat-label`):
+
+- **Harness tab.** The two accordions above: how it works, then your folder path.
+- **Chat tab.** Explanation only, for a prompt builder inside the app whose prompt the user runs in ChatGPT or Claude. No folder is needed, so there is no second accordion with the path.
+- **API key tab (optional third).** Only for an app that already has a field where the user enters their own AI API key and the app calls the model directly, billed to the user. The tab explains that method and always shows the disclaimer below, visible without clicking anything (not collapsed).
+- The primary, complete or supplementary callout sits above the tabs because it describes the data, not the method. The last tab picked is remembered.
+- Any two or all three methods can appear. Harness comes first, then Chat, then API key. With one method, there are no tabs.
+
+You can create a `harness-ai.js` that builds the Harness, Chat, and/or API Keys tabs. If an app adds API key tab, use the same tab markup (for example `data-apikey-steps` and `data-apikey-label`, default label **API key**).
+
+The disclaimer copy is fixed. Do not paraphrase it:
+
+> **Disclaimer:** Use at your own risk. Charges on your API key are billed to you by your AI provider. We do our best to keep your key secure and we do not save it to our server, but we cannot guarantee that it will never be hacked, misused by you or anyone using your device, or stolen somewhere else. The developer is not responsible for any unexpected charges or other losses. By entering your key, you accept these risks and release the developer from all liability.
+
+Example: Nutrients food definitions come from the harness (`samples/definitions-food.json`) or from the **✨ Have AI help me** prompt builder in the Import food definition dialog.
+
+![[add-with-ai-widget-tabs-chat-nutrients.png]]
+
+### Primary, complete, or supplementary
+
+The first accordion must say which kind of input this is. Set `data-role="primary"`, `data-role="complete"` or `data-role="supplementary"` plus `data-input="<what to enter>"`, and the widget puts a badge callout at the top of accordion 1:
+
+- **Primary.** The app relies on this info; it is empty without it. Example: Scattered Notes (`adhd/scattered-notes`). The user's notes go in `inputs/<project>/`, the harness runs the `scattered-notes` skill, and the app only shows the artifacts.
+- **Complete · add more.** The app's main content was generated with AI and is already finished and shipped, so the user has everything they need; generating more is optional. Example: Algo Theory Coach and Leetcode Practice Coach. Their guides, quizzes, step-by-steps and games are all in the app, and the harness can add more with the `add-*` or `harness` skills. The callout says: "This app's main content is complete: <input>. You can still generate more if you want."
+- **Supplementary.** An optional extra the app can use to do more; it works without it. Example: food definition import in Nutrients. Foods come from the sample or the harness (`samples/definitions-food.json`), or from a prompt builder whose JSON the user pastes back.
+
+**Primary:** the app relies on this info, e.g. scattered notes (Scattered Notes, button mounted in the header).
+
+![[add-with-ai-widget-primary-scattered-notes.png]]
+
+**Complete · add more:** the main content is already generated and shipped, more is optional, e.g. Algo Theory Coach (floating corner button).
+
+![[add-with-ai-widget-complete-algo-theory-coach.png]]
+
+**Supplementary:** an optional extra the app can use to do more, e.g. food definitions (Nutrients, floating corner button).
+
+![[add-with-ai-widget-supplementary-nutrients.png]]
+
+Accordion 2, with an example path and the Command switch on:
+
+![[add-with-ai-widget-folder-path.png]]
+
+Drop-in example (not a requirement, adapt to the app):
+
+```html
+<script src="harness-ai.js" defer
+  data-app-id="app/nutrients" data-folder="nutrients" data-app="Nutrients"
+  data-role="supplementary" data-input="food definitions to import"
+  data-chat-steps="Go to Food Definitions and click Import on a food. | Click ✨ Have AI help me and type the serving and food. | Click Copy prompt, then open ChatGPT or Claude and paste it. | Paste the JSON reply under Paste AI response (JSON) and click Import."
+  data-avoid=".app-nav"
+  data-ask="Ask it to add or fix food definitions in `samples/definitions-food.json`. Reload, then go to Food Definitions and click Import sample to see the change."></script>
+```
+
+
+## Skill: Add with AI panel (users bring their own AI tokens)
+
+Give this to your AI harness (Cursor, Claude Code) when adding the widget to an app.
+
+> [!note]- Skill: Add with AI panel
+> The app has no built-in AI, which keeps it free to run. Instead, a small panel tells users how to do the AI work with their own tool and tokens. They either open the app's folder in an AI harness and ask it to edit the data files, or copy a generated prompt into ChatGPT or Claude and paste the result back. This skill reads how the app does this, then adds or updates that panel.
+>
+> **1. Read the app first**
+> - **Stack and icons:** find out whether the app is plain HTML/JS, PHP with jQuery/Bootstrap, or React/Next, and which icon set it loads (Font Awesome 4 uses `fa fa-copy`, Font Awesome 6 uses `fa-solid fa-copy`, or there may be none). Don't add or upgrade any library.
+> - **What the AI edits:** the data files or folder (for example `data/*.json`, `inputs/<project>/`, `samples/*.json`), and any agent skills in `.agents/skills/`, `AGENTS.md` or a `GUIDE_*.md`.
+> - **How changes come back:** usually the user reloads the page after their agent edits files. Some apps instead have an import box where the AI's JSON gets pasted.
+> - **Existing reference:** check the app, and its sibling apps, for a shared `harness-ai.js` (a floating panel set up with `data-*` attributes), a `why-not-auto` `<details>` block, or a prompt builder. If one exists, reuse it instead of writing a new one.
+>
+> **2. Decide what the panel is for (required)**
+> Pick one and say it in plain words at the top of the first accordion:
+> - **Primary input:** this is where the user enters everything the app runs on, so the app is empty or useless without it. Scattered notes dumped into `inputs/<project>/` are an example.
+> - **Complete (badge "Complete · add more"):** the app's main content was already generated with AI and shipped, so it is finished and the user needs nothing more. Say so, then say they can still generate more if they want. Algo Theory Coach and Leetcode Practice Coach are examples: "This app's main content is complete: guides, quizzes, drills, cases and cheatsheets. You can still generate more if you want."
+> - **Supplementary input:** this is an extra piece of info the app can benefit from, so the app works without it but gets better with it. Importing food definitions into a nutrition tracker is an example.
+>
+> Also name the specific thing to enter, such as "your scattered notes" or "food definitions (name, serving, macros)", so the user knows what to paste or ask for.
+>
+> **Count the AI methods.** There are up to three ways to make the same data: the **harness** (open the folder in Cursor or Claude Code), a **chat prompt builder** inside the app (copy the prompt into ChatGPT or Claude), and the **user's own API key** entered in the app. Count only the methods the app already has. Don't build a new one just to fill a tab. If there are two or three, the panel gets one tab per method (**Harness**, **Chat**, **API key**, in that order), each with its own explanation. Put the primary, complete or supplementary line above the tabs. If there is only one method, use no tabs.
+>
+> **3. Place the trigger at a sensible corner**
+> - **Default:** a floating pill at the bottom right labeled "✦ Add / edit with AI" (or specific, e.g. "✦ Add your notes with AI"). On narrow screens it shrinks to a round icon button.
+> - **Avoid overlaps:** move it to the bottom left or lift it above fixed bottom bars, toasts or chat widgets.
+> - **Toolbar option:** if the app has a clear header or toolbar, mount the button there and open the panel under it.
+> - **Panel:** about 380px wide with `role="dialog"`, and it closes on Esc, an outside click or ×. Only one accordion is open at a time, and the panel remembers which one was last open.
+>
+> **4. First accordion: why, and what this panel is for**
+> Open with the primary, complete or supplementary line from step 2. Then explain:
+> - The app has no built-in AI so it can stay free, because the developer can't cover ongoing AI token costs. The user does the AI step with their own tool and tokens.
+> - The options are copying a prompt into ChatGPT or Claude, opening the folder in an AI harness like Cursor or Claude Code, or bringing their own API key. An API key means trusting the app not to store or log it.
+> - The steps:
+>   1. Find the folder (copy its name and search for it with Spotlight or Windows search).
+>   2. Open it in Cursor, Claude Code or another AI harness.
+>   3. Ask the app-specific request, naming the exact file or skill (for example: "Ask it to add food definitions to `samples/definitions-food.json` using the `correct-food-typos` skill").
+>   4. Reload, or import, to see the change.
+>
+> **5. Second accordion: folder path and command**
+> - Explain that the app can remember the folder path in this browser only (`localStorage`), so next time the user can copy the path or a ready-made `cd` command without searching.
+> - Include a path input with the placeholder `/Users/you/…/<folder>`, and a hint on how to copy a path: on a Mac, right-click in Finder, hold Option, then choose Copy as Pathname. On Windows, Shift + right-click, then choose Copy as path.
+> - Include a **Path / Command** switch with an output box.
+> - Command format: `cd /d "C:\…"` for a Windows path, `cd ~/'…'` when the path has a `!`, and otherwise `cd "…"` with `"`, `\`, `$` and backticks escaped.
+> - Add a second hint: paste the command into a terminal, or paste the path into your AI tool's Open Folder.
+> - Code snippets (the `cd` command, an example prompt, an example JSON shape) are examples to show the format, not something the user must use. Label them that way.
+>
+> **5b. A Chat tab, only when there is a second method**
+> - The Harness tab holds accordions 1 and 2. The Chat tab only explains: the app has no built-in AI, its prompt builder writes the prompt, and the user runs it in ChatGPT or Claude with their own tokens. Then list the steps in the app (where to open the prompt builder, what to type, Copy prompt, where to paste the reply).
+> - The Chat tab has no folder path accordion, since no folder is needed.
+> - Use `role="tablist"`, `role="tab"` with `aria-selected`, and `role="tabpanel"`; arrow keys move between tabs, and the last tab picked is remembered. With `harness-ai.js`, set `data-chat-steps`.
+>
+> **5c. An API key tab, only when the app already takes the user's key**
+> - Add it only if the app has its own field where the user enters an AI API key and the app calls the model with it. It goes last, after Harness and Chat.
+> - Explain the steps in the app: where to paste the key, which provider it is for, what to run, and that usage is billed to the user's own account.
+> - Always show this disclaimer in the tab, visible and not collapsed, with the words exactly as written:
+>   "**Disclaimer:** Use at your own risk. Charges on your API key are billed to you by your AI provider. We do our best to keep your key secure and we do not save it to our server, but we cannot guarantee that it will never be hacked, misused by you or anyone using your device, or stolen somewhere else. The developer is not responsible for any unexpected charges or other losses. By entering your key, you accept these risks and release the developer from all liability."
+> - Never send the key to your server, log it, or put it in a URL. Keep it in memory, or in this browser only if the user chooses to save it.
+>
+> **6. Copy and Clear buttons need icons**
+> - **Copy:** a copy icon (Font Awesome `fa-copy`, or inline SVG of two overlapping rectangles) plus the text "Copy".
+>   - On success, swap the icon for a check for about 1.6 seconds and announce "Copied …" in a polite `aria-live` status.
+>   - Disable it while there's nothing to copy.
+>   - Use `navigator.clipboard` in a secure context, and a hidden-textarea `execCommand('copy')` fallback otherwise.
+> - **Clear:** an x-in-circle or eraser icon plus the text "Clear". It empties the path, removes the stored value, focuses the input and announces "Saved folder path cleared."
+>
+> **7. Match the app and verify**
+> - Use the app's own styles, theme and icon set. A self-contained script with scoped class names (like `.hai-*`) is fine for plain apps.
+> - Check accessibility: `aria-expanded` and `aria-controls` on accordion buttons, labels on inputs, and keyboard support.
+> - Verify in a real browser: the trigger position on desktop and mobile widths, both accordions, every tab if there are two or three (including the API key disclaimer), Copy and Clear (including the icon swap) and the Path / Command switch. Then follow the user's commit and reporting rules.
+>
+> **Reference implementation (if available)**
+> In the user's apps, `nutrients/harness-ai.js` is the shared panel, and the same file is in other apps. The food definition import modal in `nutrients/index.html` ("✨ Have AI help me", "Why is this not automatic", Copy prompt plus Open in ChatGPT or Claude, and "Paste AI response (JSON)") is the copy-and-paste-back version.
