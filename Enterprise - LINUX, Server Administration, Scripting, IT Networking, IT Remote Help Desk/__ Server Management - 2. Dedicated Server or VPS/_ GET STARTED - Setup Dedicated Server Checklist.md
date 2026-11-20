@@ -17,6 +17,8 @@ Setting up a dedicated server and splitting it into VPS-like partitions requires
 
 Create a document for your provider / webhost (eg. GoDaddy, Hostinger, etc) to refer back to as you go through this checklist. Things you can record are credentials, user flows, terminal commands
 
+When you create the hosting account (Hostinger, IONOS, Hetzner, GoDaddy, or any other), do not use the mailbox this same company sets up as the login or recovery email. If their email or DNS goes down, you cannot get back into the dashboard. See [[Don't Use the Host's Email as Your Account Login]].
+
 ## Checklist - Web Host to Website Capable
 
 ### Prepare your web host details document

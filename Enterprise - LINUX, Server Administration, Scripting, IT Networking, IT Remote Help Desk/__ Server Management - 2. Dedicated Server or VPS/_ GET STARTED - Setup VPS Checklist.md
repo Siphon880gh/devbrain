@@ -10,6 +10,8 @@ Purpose: General checklist on setting up VPS, regardless if Hostinger or GoDaddy
 
 Create a document for your webhost (eg. GoDaddy, Hostinger, etc) to refer back to as you go through this checklist. Things you can record are credentials, user flows, terminal commands
 
+When you create the hosting account (Hostinger, IONOS, Hetzner, GoDaddy, or any other), do not use the mailbox this same company sets up as the login or recovery email. If their email or DNS goes down, you cannot get back into the dashboard. See [[Don't Use the Host's Email as Your Account Login]].
+
 ## Checklist - Web Host to Website Capable
 
 ### Prepare your web host details document
@@ -41,6 +43,7 @@ Likely your VPS has a web host admin panel (Hostinger hpanel, GoDaddy’s dashbo
 
 ### Login Entry Point: How to log into Service Dashboard (Hostinger hpanel, GoDaddy’s dashboard, etc)
 - Save to your webhost details document the URL to the services dashboard and the credential information.
+- The login / recovery email must not be a mailbox hosted on this same provider. See [[Don't Use the Host's Email as Your Account Login]].
 
 ---
 
