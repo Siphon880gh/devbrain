@@ -8,4 +8,6 @@ Plan on how to break these commits apart into several smaller commits as if we d
 Make sure to space out the git commit times. 
 
 Then make those git commits
+
+Make sure to remove co-author lines from any AI agent in the past commits and for our commits
 ```

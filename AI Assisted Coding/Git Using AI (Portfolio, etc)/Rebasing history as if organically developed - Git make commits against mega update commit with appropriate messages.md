@@ -10,7 +10,7 @@ I accidentally commited all my implementations into one large commit named Mega 
 
 Make sure to space out the git commit time. I'd like the git commit dates to be between 1/1/26 to 2/1/26
 
-Then make those git commits.
+Then make those git commits. Make sure to remove co-author lines from any AI agent in the past and for our commits
 ```
 
 The mega update commit:
