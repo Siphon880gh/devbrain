@@ -1,14 +1,12 @@
 ---
 name: space-out-commits
 description: >-
-  Asks which dates with no existing commits they want to space out from, and
-  whether they want it to space out everyday, multiple times a day, or every so
-  often up to today, plus weekday hours (hours off work on the weekdays but
-  before sleep, or weeks any time) and weekends or no weekends. Then commits
-  only the current uncommitted changes, dated organically on those empty days
-  through today. Use when the user wants organic commit dates, to space out
-  uncommitted work, to land a mega-update as if developed over time, or
-  mentions portfolio-style git history.
+  By Weng (Weng Fei Fung). Chooses the Obsidian-note path or the codebase
+  path for spacing uncommitted work onto empty commit days, with no AI
+  co-author. Use when the user wants organic commit dates, to space out
+  uncommitted notes or code, to land a mega-update as if developed over time,
+  or mentions portfolio-style git history, and neither Obsidian/SKILL.md nor
+  Code/SKILL.md is already the file being followed.
 ---
 
 # Space Out Commits
